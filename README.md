@@ -32,7 +32,9 @@ Note: If you cannot run `chsh` due to permissions, you can add `zsh -l` at the e
 
 [Info](https://github.com/ohmyzsh/ohmyzsh#basic-installation)
 
-```sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"```
+```
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
 
 oh-my-zsh is installed into `~/.oh-my-zsh`
 
