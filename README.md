@@ -2,7 +2,7 @@
 
 This repo contains some essential commands and configurations, which I use in my config files on my MacOS and Linux machines.
 
-NOTE: on Linux, it may be necessary to install zsh (e.g., `sudo apt install zsh zplug`)
+NOTE: on Linux, it may be necessary to install `zsh` (e.g., `sudo apt install zsh zplug`)
 
 NOTE on MacOS:
 
