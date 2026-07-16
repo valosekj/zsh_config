@@ -15,7 +15,22 @@ case `uname` in
     # copy the output of pwd to the clipboard (on MacOS)
     function pwdc() {
       printf "%s" "$PWD" | pbcopy
-      echo "✅ PWD copied to the clipboard"
+      echo "'${PWD}' copied to the clipboard ✅ "
+    }
+
+    # copy a file itself to the clipboard, like Cmd+C in Finder (on MacOS)
+    # paste it as a file/attachment into another app
+    copyfile() {
+      if [[ -z "$1" || ! -e "$1" ]]; then
+        echo "usage: copyfile <file>" >&2
+        return 1
+      fi
+      local f
+      f="$(realpath "$1")"
+      osascript -e 'on run argv' \
+                -e '  set the clipboard to (POSIX file (item 1 of argv))' \
+                -e 'end run' "$f" || return 1
+      echo "'${f}' copied to the clipboard ✅ "
     }
 
     export PATH=$PATH:$HOME/code
