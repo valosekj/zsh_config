@@ -7,6 +7,11 @@ case `uname` in
     # Default prompt
     PS1='%F{green}%n@%m%f:%F{cyan}%~$%f '
 
+    # Prepend screen session name to the prompt when inside a `screen` session
+    if [[ -n "$STY" ]]; then
+      PS1='%F{yellow}[screen:${STY#*.}]%f '"$PS1"
+    fi
+
     # Alias for colorful ls output
     alias ls='CLICOLOR_FORCE=1 ls -G'
     # Path to nano installed from brew
@@ -61,6 +66,11 @@ case `uname` in
   Linux)
     # Default prompt - color codes - https://jonasjacek.github.io/colors/
     PS1='%F{76}%n@%m%f:%F{74}%~$%f '
+
+    # Prepend screen session name to the prompt when inside a `screen` session
+    if [[ -n "$STY" ]]; then
+      PS1='%F{226}[screen:${STY#*.}]%f '"$PS1"
+    fi
     # Alias for colorful ls output
     alias ls='ls --color=always'
     # alias for venv creation
