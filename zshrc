@@ -146,10 +146,14 @@ HISTFILE=~/.zsh_history
 alias nn='nano'
 alias fin='fslinfo'
 alias gag='git annex get'
+
+alias cd1='cd ..'
 alias cd2='cd ../..'
 alias cd3='cd ../../..'
 alias cd4='cd ../../../..'
 alias cd5='cd ../../../../..'
+
+alias t='tree'
 
 alias l='ls -lath'
 alias ll='ls -lath'
