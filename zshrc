@@ -17,12 +17,6 @@ case `uname` in
     # Path to nano installed from brew
     alias nano='${HOMEBREW_CELLAR}/nano/7.1/bin/nano'
 
-    # copy the output of pwd to the clipboard (on MacOS)
-    function pwdc() {
-      printf "%s" "$PWD" | pbcopy
-      echo "'${PWD}' copied to the clipboard ✅ "
-    }
-
     # copy a file itself to the clipboard, like Cmd+C in Finder (on MacOS)
     # paste it as a file/attachment into another app
     copyfile() {
@@ -164,6 +158,45 @@ alias cd..='cd ..'
 alias mdkir='mkdir'
 alias dc='cd'
 alias sl='ls'
+
+# copy stdin to the clipboard: pbcopy (macOS), wl-copy/xclip (local Linux desktop),
+# or OSC 52 (over SSH / headless Linux)
+# https://www.reddit.com/r/vim/comments/k1ydpn/a_guide_on_how_to_copy_text_from_anywhere/
+function clipcopy() {
+  local data
+  data=$(cat)
+
+  # Local macOS
+  if [[ -z "$SSH_TTY" && "$OSTYPE" == darwin* ]] && command -v pbcopy >/dev/null; then
+    printf "%s" "$data" | pbcopy; return
+  fi
+  # Local Linux desktop
+  if [[ -z "$SSH_TTY" && -n "$WAYLAND_DISPLAY" ]] && command -v wl-copy >/dev/null; then
+    printf "%s" "$data" | wl-copy; return
+  fi
+  if [[ -z "$SSH_TTY" && -n "$DISPLAY" ]] && command -v xclip >/dev/null; then
+    printf "%s" "$data" | xclip -selection clipboard; return
+  fi
+
+  # OSC 52 (remote over SSH, or no clipboard tool available)
+  local b64 osc
+  b64=$(printf "%s" "$data" | base64 | tr -d '\n')   # GNU base64 wraps at 76 chars
+  osc=$(printf '\e]52;c;%s\a' "$b64")
+  if [[ -n "$TMUX" ]]; then
+    # tmux passthrough (tmux >= 3.3 needs: set -g allow-passthrough on)
+    osc=$(printf '\ePtmux;\e%s\e\\' "$osc")
+  elif [[ "$TERM" == screen* ]]; then
+    # GNU screen passthrough
+    osc=$(printf '\eP%s\e\\' "$osc")
+  fi
+  printf "%s" "$osc" > /dev/tty
+}
+
+# copy the output of pwd to the clipboard (macOS, Linux, and over SSH via OSC 52)
+function pwdc() {
+  printf "%s" "$PWD" | clipcopy
+  echo "'${PWD}' copied to the clipboard ✅ "
+}
 
 # Count files
 alias countf='ls -1 ${1:-.} 2>/dev/null | wc -l'
