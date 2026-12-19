@@ -192,10 +192,17 @@ function clipcopy() {
   printf "%s" "$osc" > /dev/tty
 }
 
-# copy the output of pwd to the clipboard (macOS, Linux, and over SSH via OSC 52)
+# copy the output of pwd to the clipboard (macOS, Linux, and over SSH via OSC 52);
+# paths containing spaces are wrapped in single quotes so they paste as one argument
 function pwdc() {
-  printf "%s" "$PWD" | clipcopy
-  echo "'${PWD}' copied to the clipboard ✅ "
+  local out="$PWD"
+  if [[ "$out" == *" "* ]]; then
+    out="'${out//\'/\'\\\'\'}'"   # escape any single quotes inside the path
+    # out="\"${PWD}\""            # alternative: double quotes
+    # out="(${PWD})"              # alternative: literal parentheses, as you asked
+  fi
+  printf "%s" "$out" | clipcopy
+  echo "${out} copied to the clipboard ✅ "
 }
 
 # Count files
